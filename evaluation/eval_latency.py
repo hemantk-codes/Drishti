@@ -165,6 +165,9 @@ if __name__ == "__main__":
     parser.add_argument("--n", type=int, default=30, help="Number of frames to run.")
     args = parser.parse_args()
 
+    if args.n <= 0:
+        parser.error("--n must be a positive integer.")
+
     print(f"[eval_latency] Loading {args.n} test frame(s) from {args.source} ...")
     frames = _load_test_frames(Path(args.source), args.n)
 
