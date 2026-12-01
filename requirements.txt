@@ -11,10 +11,12 @@ python-multipart
 opencv-python
 numpy
 Pillow
+matplotlib
 
 # Deep learning (depth estimation + detection backbone)
 torch
 torchvision
 transformers
 
-#PyYAML
+# Dataset configuration
+PyYAML
