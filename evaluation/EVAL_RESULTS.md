@@ -92,7 +92,7 @@ The tape-measure log (`evaluation/depth_test_log.csv`) contains only its column 
 
 The depth evaluation points should be different objects from the Phase 2 calibration points (chair/desk/bed/shelf). Testing on the calibration objects again would not provide an independent accuracy check.
 
-![Predicted vs real distance](depth_accuracy_plot.png)
+*No predicted-versus-real plot is committed because there are no tape-measured test points to plot.*
 
 **Known limitation:** the relative-depth-to-metres conversion uses a provisional global linear calibration. Without independent tape-measured test points, its real-world distance error has not been quantified.
 
@@ -113,10 +113,10 @@ python evaluation/eval_latency.py
 |---|---:|---:|---:|
 | Detection (YOLOv8n) | 52.1 | 47.2 | 72.1 |
 | Depth (Depth Anything V2 / MiDaS) | 850.3 | 835.9 | 970.0 |
-| Fusion (scoring + debounce) | 0.7 | 0.7 | 1.1 |
+| Fusion (scoring + debounce) | 0.7 | 0.8 | 1.1 |
 | **Total** | **903.2** | **883.6** | **1021.9** |
 
-![Latency per stage](latency_chart.png)
+*The latency chart is generated locally by the evaluation script and is not currently tracked in the repository.*
 
 **Context:** Phase 6's phone/WiFi demonstration via Cloudflare tunnel was previously reported at approximately 450 ms end-to-end (other test observations were higher). The Phase 7 local CPU benchmark measured 903.2 ms mean pipeline latency over 30 frames. These figures have different measurement boundaries and conditions, so they should not be compared as equivalent measurements.
 
