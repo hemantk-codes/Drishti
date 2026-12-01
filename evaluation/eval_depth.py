@@ -84,8 +84,11 @@ def load_rows(csv_path: Path):
             except (TypeError, ValueError):
                 print(f"  [skip] row {i}: non-numeric distance -- {row}")
                 continue
-            if real <= 0:
-                print(f"  [skip] row {i}: real_distance_m must be > 0 -- {row}")
+            if not np.isfinite(real) or not np.isfinite(pred):
+                print(f"  [skip] row {i}: distances must be finite numbers -- {row}")
+                continue
+            if real <= 0 or pred <= 0:
+                print(f"  [skip] row {i}: real and predicted distances must be > 0 -- {row}")
                 continue
             rows.append({"object_name": row["object_name"], "real": real, "pred": pred})
     return rows
@@ -156,20 +159,44 @@ def compute_predictions_from_raw(raw_csv_path: Path, out_csv_path: Path):
 
     calibration = load_calibration()
     out_rows = []
+    required_raw = ["object_name", "real_distance_m", "image_path", "x1", "y1", "x2", "y2"]
+    out_rows = []
     with open(raw_csv_path, newline="") as f:
         reader = csv.DictReader(f)
-        for row in reader:
+        missing = [c for c in required_raw if c not in (reader.fieldnames or [])]
+        if missing:
+            raise ValueError(
+                f"{raw_csv_path} is missing column(s): {missing}. "
+                f"Expected header: {','.join(required_raw)}"
+            )
+        for i, row in enumerate(reader, start=2):
+            try:
+                real = float(row["real_distance_m"])
+                bbox = tuple(float(row[k]) for k in ("x1", "y1", "x2", "y2"))
+            except (TypeError, ValueError):
+                print(f"  [skip] row {i}: invalid real distance or bbox -- {row}")
+                continue
+            if not np.isfinite(real) or real <= 0 or not all(np.isfinite(v) for v in bbox):
+                print(f"  [skip] row {i}: real distance and bbox values must be finite; real distance > 0 -- {row}")
+                continue
+            if bbox[2] <= bbox[0] or bbox[3] <= bbox[1]:
+                print(f"  [skip] row {i}: bbox must have x2>x1 and y2>y1 -- {row}")
+                continue
             frame = cv2.imread(row["image_path"])
             if frame is None:
                 print(f"  [skip] couldn't read image: {row['image_path']}")
                 continue
-            bbox = (float(row["x1"]), float(row["y1"]), float(row["x2"]), float(row["y2"]))
+            h, w = frame.shape[:2]
+            x1, y1, x2, y2 = bbox
+            if x2 <= 0 or y2 <= 0 or x1 >= w or y1 >= h:
+                print(f"  [skip] row {i}: bbox is outside image bounds ({w}x{h})")
+                continue
             depth_map = estimate_depth(frame)
             rel = get_object_distance(depth_map, bbox)
             pred = relative_to_meters(rel, calibration)
             out_rows.append({
                 "object_name": row["object_name"],
-                "real_distance_m": row["real_distance_m"],
+                "real_distance_m": f"{real:.3f}",
                 "predicted_distance_m": f"{pred:.3f}",
             })
             print(f"  {row['object_name']:20s} real={row['real_distance_m']:>6s}m  predicted={pred:.2f}m")
