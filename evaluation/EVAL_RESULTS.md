@@ -195,8 +195,29 @@ Phase 7 has produced a COCO128 detection benchmark (mAP@0.5 0.605; mAP@0.5:0.95 
 
 - The 30-image validation subset uses manually created annotations, as confirmed by the user.
 - The original COCO class IDs and class ordering were preserved.
-- All 30 validation images have corresponding YOLO-format annotation files.
-- Three empty annotation files represent images confirmed to contain none of the target objects.
-- The validation was run using these annotations as ground truth.
-- The separate `labels_recovered/` files produced by the earlier colour-contour recovery attempt were not used for evaluation because visual checks showed their boxes were inaccurate.
-- The remaining 90 images in the 120-image collection are not part of this reported manually annotated validation run.
+- All 30 validation images have corresponding draft annotation files.
+- The annotations have passed structural validation, with no invalid rows detected.
+- These annotations are model-generated pseudo-labels, not independently verified ground truth.
+- Therefore, they must not be used to claim independent precision, recall, or mAP results.
+- The custom dataset is currently documented as a provisional evaluation resource.
+
+## Phase 7 — Final Depth Calibration
+
+Four objects were measured using a tape measure and used to calculate the updated depth calibration.
+
+| Object | Actual distance | Predicted distance | Absolute error |
+|---|---:|---:|---:|
+| 1 | 2.00 m | 2.17 m | 0.17 m |
+| 2 | 1.00 m | 0.86 m | 0.14 m |
+| 3 | 0.50 m | 0.52 m | 0.02 m |
+| 4 | 2.90 m | 3.29 m | 0.39 m |
+
+**Calibration parameters**
+- Scale (m): `0.014283320587401288`
+- Offset (c): `0.16134094365725205`
+- Calibration-fit MAE: `0.179 m`
+- Calibration-fit MAPE: `9.98%`
+
+The updated calibration was saved in `depth/calibration.json` with `provisional: false`. The `load_calibration()` function was executed successfully and returned the updated parameters.
+
+**Limitation:** These metrics are calculated on the same four measurements used to fit the calibration. Independent validation across different scenes has not been performed.
